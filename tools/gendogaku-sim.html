@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ふるさと納税の控除上限額シミュレーション｜年収・家族構成で目安を計算する｜ふるさと納税手帳</title>
-<meta name="description" content="年収帯と家族構成から、ふるさと納税の控除上限額の目安を計算する簡易シミュレーターです。年収別の上限額の目安を確認できます。計算式と前提を明示した概算であり、個別の税務判断は行いません。">
+<title>ふるさと納税の控除上限額シミュレーション｜残り枠（余らせ額）も計算｜ふるさと納税手帳</title>
+<meta name="description" content="年収帯と家族構成から、ふるさと納税の控除上限額の目安を計算する簡易シミュレーターです。今年すでに寄付した金額を入れると、自己負担2,000円の範囲で寄付できる残り枠（余らせ額）も計算できます。計算式と前提を明示した概算であり、個別の税務判断は行いません。">
 <link rel="stylesheet" href="../style.css?v=20261120-r2">
-<meta property="og:title" content="ふるさと納税の控除上限額シミュレーション｜年収・家族構成で目安を計算する｜ふるさと納税手帳">
-<meta property="og:description" content="ふるさと納税の控除上限額の目安を、給与収入の年収帯と家族構成から計算する簡易シミュレーターです。計算式と前提を明示した概算であり、個別の税務判断は行いません。">
+<meta property="og:title" content="ふるさと納税の控除上限額シミュレーション｜残り枠（余らせ額）も計算｜ふるさと納税手帳">
+<meta property="og:description" content="ふるさと納税の控除上限額の目安と、寄付済み額を差し引いた残り枠を、給与収入の年収帯と家族構成から計算する簡易シミュレーターです。計算式と前提を明示した概算であり、個別の税務判断は行いません。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://furusato.globe-ent.com/tools/gendogaku-sim.html">
 <meta property="og:image" content="https://furusato.globe-ent.com/img/satoyama.jpg">
@@ -23,7 +23,7 @@
   "@type": "WebApplication",
   "name": "控除上限額の目安シミュレーター",
   "url": "https://furusato.globe-ent.com/tools/gendogaku-sim.html",
-  "description": "ふるさと納税の控除上限額の目安を、給与収入の年収帯と家族構成から計算する簡易シミュレーター",
+  "description": "ふるさと納税の控除上限額の目安と、寄付済み額を差し引いた残り枠（余らせ額）を、給与収入の年収帯と家族構成から計算する簡易シミュレーター",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any",
   "isAccessibleForFree": true,
@@ -59,7 +59,8 @@
 <main>
   <p class="crumb"><a href="../index.html">トップ</a> ＞ 計算ツール</p>
   <h1>ふるさと納税の控除上限額シミュレーション</h1>
-  <p>ふるさと納税の控除上限額は、年収だけで決まるものではありません。家族構成や所得控除で変わります。このツールは、給与収入の年収帯と家族構成から、<strong>控除上限額の目安</strong>を計算する簡易版です。入力した数値はブラウザの中だけで処理し、どこにも送信しません。</p>
+  <p>ふるさと納税の控除上限額は、年収だけで決まるものではありません。家族構成や所得控除で変わります。このツールは、給与収入の年収帯と家族構成から、<strong>控除上限額の目安</strong>を計算する簡易版です。今年すでに寄付した金額を入れると、残り枠（余らせ額）もあわせて計算します。入力した数値はブラウザの中だけで処理し、どこにも送信しません。</p>
+  <p id="deadline" style="font-weight:700;"></p>
 
   <label for="income">給与収入（年収帯）</label>
   <select id="income" style="width:100%;padding:11px 12px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;margin-top:5px;">
@@ -89,6 +90,10 @@
     <option value="spouse2">配偶者＋子2人（高校生＋大学生）</option>
   </select>
 
+  <label for="donated">今年すでに寄付した金額（任意）</label>
+  <input id="donated" type="number" min="0" step="1000" inputmode="numeric" placeholder="例：30000（未入力の場合は0円）" style="width:100%;padding:11px 12px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;margin-top:5px;">
+  <p style="font-size:13px;color:var(--sub);margin:4px 0 0;">今年1月以降にふるさと納税で寄付した合計額です。残り枠（上限額の目安 − 寄付済み額）を計算します。各ポータルサイトの寄付履歴で合計を確認して入力してください。</p>
+
   <button class="calc" id="run" type="button">目安を計算する</button>
 
   <div class="result" id="result">
@@ -104,7 +109,19 @@
       <tr><td>住民税の所得割額（概算）</td><td id="r-jumin"></td></tr>
       <tr><td>適用した所得税率（復興特別所得税込み）</td><td id="r-zeiritsu"></td></tr>
     </table>
+    <div id="remain-block" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px;display:none">
+      <div class="big" id="remain"></div>
+      <p id="remain-note" style="margin:8px 0 0;"></p>
+      <div style="margin-top:12px">
+        <div style="border:1.5px solid var(--ink);height:24px"><div id="remainbar" style="height:100%;background:var(--accent);width:0%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--sub)"><span>寄付済み 0円</span><span>寄付済みの割合（上限額の目安に対して）</span><span>上限額の目安</span></div>
+      </div>
+      <div id="remain-cta" style="margin-top:14px"></div>
+    </div>
   </div>
+
+  <h2>残り枠（余らせ額）の考え方</h2>
+  <p>控除上限額の目安は「今年寄付できる総額」の目安です。すでに寄付した分がある場合は、その金額を差し引いた残りが、自己負担2,000円の範囲で追加できる目安になります。使い切らなかった枠を翌年へ繰り越すことはできません。一方で、上限額の目安を超えた分の寄付は控除の対象にならず、そのまま自己負担になります。目安は概算のため、残り枠は少し小さめに捉えるのが安全です。</p>
 
   <h2>計算の前提（必ずお読みください）</h2>
   <ul>
@@ -113,6 +130,7 @@
     <li>次の要素は計算に含めていません：住宅ローン控除、医療費控除、ふるさと納税以外の寄附金、株式・不動産などの所得、配偶者特別控除の細かな段階、住民税の自治体ごとの差異。これらがある場合、実際の上限額は結果と大きく異なることがあります。</li>
     <li>年収帯が高い場合（配偶者控除の所得要件に触れる帯など）は、誤差が大きくなります。</li>
     <li>計算の考え方：控除上限額 ≒ 住民税所得割額 × 20% ÷（90% − 所得税率×1.021）＋ 2,000円。結果は1,000円未満を切り捨て、保守的に表示しています。</li>
+    <li>残り枠は「控除上限額の目安 − 今年すでに寄付した金額（入力値）」で計算しています。寄付済み金額は、各ポータルサイトの寄付履歴などでご自身が確認した合計を入力してください。当方で寄付履歴を取得することはありません。</li>
     <li>対象年度：2026年時点の制度に基づく計算です。制度が変わった場合は、内容を更新するまで結果を使わないでください。</li>
     <li>正確な金額の確認は、お住まいの市区町村の案内、または税理士にご確認ください。このツールは個別の税務相談を行うものではありません。</li>
   </ul>
@@ -127,6 +145,14 @@
 </footer>
 <script>
 (function(){
+  var dl = document.getElementById('deadline');
+  if (dl) {
+    var now = new Date();
+    var days = Math.round((Date.UTC(2026, 11, 31) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+    if (now.getFullYear() === 2026 && days >= 0) {
+      dl.textContent = '2026年分の寄付の締切（12月31日）まで、あと ' + days + ' 日です。';
+    }
+  }
   function kyuyoShotoku(inc){
     if (inc <= 1625000) return inc - 550000;
     if (inc <= 1800000) return inc - (inc*0.4 - 100000);
@@ -175,11 +201,28 @@
       document.getElementById('cap').textContent = 'この条件では目安を算出できません';
       document.getElementById('capbar').style.width = '0%';
       document.getElementById('note').textContent = '住民税の所得割額が小さいため、この簡易計算では控除上限額の目安を出せません。実際の可否は市区町村の案内でご確認ください。';
+      document.getElementById('remain-block').style.display = 'none';
     } else {
       var capShown = Math.floor(cap / 1000) * 1000;
       document.getElementById('cap').textContent = '控除上限額の目安：約 ' + yen(capShown);
       document.getElementById('capbar').style.width = Math.min(capShown / 200000 * 100, 100) + '%';
       document.getElementById('note').textContent = 'あくまで概算です。前提と異なる要素（住宅ローン控除など）がある場合は、実際の上限額はこれより小さくなることがあります。';
+      var donatedRaw = document.getElementById('donated').value;
+      var donated = donatedRaw === '' ? 0 : Math.max(0, parseInt(donatedRaw, 10) || 0);
+      var remain = Math.max(0, capShown - donated);
+      document.getElementById('remain-block').style.display = 'block';
+      document.getElementById('remain').textContent = '残り枠の目安：約 ' + yen(remain);
+      document.getElementById('remainbar').style.width = Math.min(donated / capShown * 100, 100) + '%';
+      var rn = document.getElementById('remain-note');
+      var rc = document.getElementById('remain-cta');
+      if (remain > 0) {
+        rn.textContent = '今年すでに ' + yen(donated) + ' を寄付済みとして計算しました。あと約 ' + yen(remain) + ' までが、自己負担2,000円の範囲で寄付できる目安です。2026年分の寄付にするには、2026年12月31日までに決済を完了する必要があります。';
+        rc.innerHTML = '<a href="https://px.a8.net/svt/ejp?a8mat=4BGJFT+1GE6SA+35Z2+5YJRM" rel="nofollow" style="display:block;text-align:center;background:var(--accent);color:#fff;font-weight:700;font-size:15px;padding:12px;border-radius:10px;text-decoration:none;">ウェブでふるさと納税（受付中）</a><img border="0" width="1" height="1" src="https://www19.a8.net/0.gif?a8mat=4BGJFT+1GE6SA+35Z2+5YJRM" alt="">';
+      } else {
+        rn.textContent = '今年すでに ' + yen(donated) + ' を寄付済みとして計算しました。上限額の目安に達しているため、これを超えて寄付した分は控除の対象にならず、自己負担になります。';
+        rc.innerHTML = '<a href="../articles/nenmatsu-checklist.html">年末までに確認したい手続きのチェックリスト</a>';
+      }
+      if (window.gtag) { gtag('event', 'calculate', {tool: 'gendogaku-sim', remain_bucket: remain > 0 ? 'has_room' : 'full'}); }
     }
     document.getElementById('r-kyuyo').textContent = yen(ks);
     document.getElementById('r-jumin').textContent = yen(shotokuzei);
